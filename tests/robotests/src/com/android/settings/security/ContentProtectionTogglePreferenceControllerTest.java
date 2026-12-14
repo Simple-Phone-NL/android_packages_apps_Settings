@@ -372,6 +372,32 @@ public class ContentProtectionTogglePreferenceControllerTest {
         assertThat(getContentProtectionGlobalSetting()).isEqualTo(-1);
     }
 
+    @Test
+    public void onSwitchChanged_switchChecked_nonAdminUser_doesNotChangeSetting() {
+        Settings.Global.putInt(
+                mContext.getContentResolver(), KEY_CONTENT_PROTECTION_PREFERENCE, 0);
+        mShadowUserManager.setIsAdminUser(false);
+        int initialSetting = getContentProtectionGlobalSetting();
+
+        boolean result = mController.setChecked(true);
+
+        assertThat(result).isFalse();
+        assertThat(getContentProtectionGlobalSetting()).isEqualTo(initialSetting);
+    }
+
+    @Test
+    public void onSwitchChanged_switchUnchecked_nonAdminUser_doesNotChangeSetting() {
+        Settings.Global.putInt(
+                mContext.getContentResolver(), KEY_CONTENT_PROTECTION_PREFERENCE, 1);
+        mShadowUserManager.setIsAdminUser(false);
+        int initialSetting = getContentProtectionGlobalSetting();
+
+        boolean result = mController.setChecked(false);
+
+        assertThat(result).isFalse();
+        assertThat(getContentProtectionGlobalSetting()).isEqualTo(initialSetting);
+    }
+
     private int getContentProtectionGlobalSetting() {
         return Settings.Global.getInt(
                 mContext.getContentResolver(), KEY_CONTENT_PROTECTION_PREFERENCE, 0);
